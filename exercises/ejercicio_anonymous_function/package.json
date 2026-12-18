@@ -1,0 +1,12 @@
+{
+  "name": "ejercicio1",
+  "version": "1.0.0",
+  "description": "Réplica del ejercicio PentesterLab: sandbox bypass en evaluador de expresiones JS (static-eval style)",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "esprima": "^4.0.1"
+  }
+}

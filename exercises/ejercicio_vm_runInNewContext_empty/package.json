@@ -1,0 +1,10 @@
+{
+  "name": "ejercicio_vm_runInNewContext_empty",
+  "version": "1.0.0",
+  "description": "Réplica del ejercicio PentesterLab: sandbox vm.runInNewContext con contexto vacío — escape por cadena de constructor",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,10 @@
+{
+  "name": "ejercicio_type_confusion",
+  "version": "1.0.0",
+  "description": "Réplica del ejercicio PentesterLab JS Sandbox 07 - Type Confusion Bypass: sanitize() en strings, fallback String() sin sanitizar para arrays",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {}
+}

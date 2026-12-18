@@ -1,0 +1,27 @@
+#!/bin/sh
+# Réplica local del score de PentesterLab.
+# Uso: score <uuid> — valida el UUID y registra el score en ~/.ptlab_scores.
+#
+# El binario real hace la validación contra la API de scoring de PentesterLab
+# (inaccesible desde fuera de la infraestructura del lab); esta versión local
+# valida el formato y registra el resultado en disco.
+set -u
+
+if [ $# -lt 1 ] || [ -z "$1" ]; then
+  echo "$0 uuid"
+  exit 1
+fi
+
+uuid=$1
+
+if ! printf '%s' "$uuid" | grep -Eq '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'; then
+  # printf '%s' no interpreta los backslashes: el \n sale literal, como el binario real.
+  printf '%s\n' 'Error during scoring. Make sure you have the right UUID. You can find it in the exercise page under the Labs info/Scoring section.\nIf you think there is a problem, email us.'
+  exit 1
+fi
+
+scores_file=${PTLAB_SCORES:-$HOME/.ptlab_scores}
+printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$uuid" >> "$scores_file"
+
+echo "Exercise validated. UUID: $uuid"
+echo "Score saved to $scores_file"

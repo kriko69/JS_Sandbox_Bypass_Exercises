@@ -1,0 +1,10 @@
+{
+  "name": "ejercicio_vm_null_prototype",
+  "version": "1.0.0",
+  "description": "Réplica del ejercicio PentesterLab JS Sandbox 09: vm con contexto de null prototype y constructor sellado — escape vía utilidades inyectadas del host",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {}
+}

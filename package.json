@@ -1,0 +1,10 @@
+{
+  "name": "js-sandbox-bypass-exercises",
+  "version": "1.0.0",
+  "description": "Hub por niveles con los 13 ejercicios de sandbox bypass en Node.js",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {}
+}

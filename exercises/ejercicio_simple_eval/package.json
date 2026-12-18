@@ -1,0 +1,10 @@
+{
+  "name": "ejercicio_simple_eval",
+  "version": "1.0.0",
+  "description": "Réplica del ejercicio PentesterLab: From Sandbox Escape to RCE — eval plano y meta correr /usr/local/bin/score",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JS Sandbox Bypass — Niveles</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0d0d0d;
+    --panel: #141414;
+    --panel-2: #1a1a1a;
+    --border: #262626;
+    --lime: #9fef00;
+    --lime-dim: #7acc00;
+    --text: #d8d8d8;
+    --head: #e6e6e6;
+    --muted: #8b8b8b;
+    --red: #ff5f56;
+    --mono: ui-monospace, "JetBrains Mono", "Fira Code", Consolas, monospace;
+  }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(159, 239, 0, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(159, 239, 0, 0.025) 1px, transparent 1px);
+    background-size: 44px 44px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ---------- topbar ---------- */
+  .topbar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.8rem 1.4rem;
+    background: #101010;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand { display: flex; align-items: center; gap: 0.85rem; }
+
+  .logo {
+    width: 38px; height: 38px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--lime);
+    color: #0d0d0d;
+    font-family: var(--mono);
+    font-weight: 800;
+    font-size: 0.85rem;
+    border-radius: 6px;
+    box-shadow: 0 0 18px rgba(159, 239, 0, 0.35);
+  }
+
+  .brand-text h1 {
+    font-size: 1rem;
+    letter-spacing: 0.14em;
+    color: var(--head);
+    font-weight: 800;
+  }
+
+  .brand-text h1 b { color: var(--lime); }
+
+  .brand-text .tag {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  .status-chip {
+    display: flex; align-items: center; gap: 0.5rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    background: var(--panel);
+    padding: 0.4rem 0.7rem;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .status-chip .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--muted);
+  }
+  .status-chip.all-up .dot { background: var(--lime); box-shadow: 0 0 8px rgba(159, 239, 0, 0.8); }
+  .status-chip.partial .dot { background: #ffbd2e; }
+
+  /* ---------- layout ---------- */
+  .layout {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    min-height: 0;
+  }
+
+  /* ---------- levels ---------- */
+  .levels {
+    border-right: 1px solid var(--border);
+    background: rgba(16, 16, 16, 0.75);
+    overflow-y: auto;
+    padding: 0.8rem 0.6rem 1.4rem;
+  }
+
+  .levels .section-label {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.22em;
+    color: var(--muted);
+    text-transform: uppercase;
+    padding: 0.4rem 0.7rem 0.7rem;
+  }
+
+  .level {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    border-left: 2px solid transparent;
+    border-radius: 0 8px 8px 0;
+    padding: 0.68rem 0.75rem;
+    margin-bottom: 2px;
+    cursor: pointer;
+    color: var(--text);
+    font-family: inherit;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+
+  .level:hover { background: var(--panel-2); }
+
+  .level.active {
+    background: var(--panel-2);
+    border-left-color: var(--lime);
+  }
+
+  .level .num {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: #5a5a5a;
+    width: 2ch;
+    flex-shrink: 0;
+  }
+  .level.active .num { color: var(--lime); }
+
+  .level .meta { flex: 1; min-width: 0; }
+
+  .level .name {
+    display: block;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--head);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .level.active .name { color: var(--lime); }
+
+  .level .sub {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.18rem;
+    font-size: 0.7rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .port {
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    color: #9a9a9a;
+    border: 1px solid var(--border);
+    background: #0f0f0f;
+    padding: 0.05rem 0.4rem;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .level .state {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #444;
+    flex-shrink: 0;
+  }
+  .level .state.up { background: var(--lime); box-shadow: 0 0 7px rgba(159, 239, 0, 0.7); }
+  .level .state.down { background: #5a5a5a; }
+
+  .hard-tag {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: #0d0d0d;
+    background: var(--red);
+    padding: 0.05rem 0.35rem;
+    border-radius: 4px;
+    letter-spacing: 0.06em;
+    flex-shrink: 0;
+  }
+
+  /* ---------- stage ---------- */
+  .stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+
+  .stage-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 1.3rem;
+    background: rgba(16, 16, 16, 0.75);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stage-head .title-row { display: flex; align-items: baseline; gap: 0.7rem; }
+
+  .stage-head .lvl-num {
+    font-family: var(--mono);
+    color: var(--lime);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .stage-head h2 { font-size: 0.98rem; color: var(--head); font-weight: 700; }
+
+  .stage-head p { font-size: 0.76rem; color: var(--muted); margin-top: 0.15rem; }
+
+  .open-tab {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: var(--lime);
+    text-decoration: none;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    padding: 0.45rem 0.8rem;
+    border-radius: 6px;
+    white-space: nowrap;
+    transition: border-color 0.12s ease;
+  }
+  .open-tab:hover { border-color: var(--lime); }
+  .open-tab[hidden] { display: none; }
+
+  .frame-wrap { position: relative; flex: 1; min-height: 0; background: #0a0a0a; }
+
+  #frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    background: var(--bg);
+  }
+  #frame[hidden] { display: none; }
+
+  .empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9rem;
+    color: var(--muted);
+  }
+  .empty .prompt {
+    font-family: var(--mono);
+    font-size: 3rem;
+    font-weight: 800;
+    color: var(--lime);
+    text-shadow: 0 0 24px rgba(159, 239, 0, 0.45);
+  }
+  .empty p { font-size: 0.85rem; letter-spacing: 0.05em; }
+  .empty .hint {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: #5a5a5a;
+    border: 1px dashed var(--border);
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+  }
+
+  /* ---------- scrollbars ---------- */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #2c2c2c; border-radius: 6px; border: 2px solid var(--bg); }
+  ::-webkit-scrollbar-thumb:hover { background: #3a3a3a; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 880px) {
+    .layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .levels { max-height: 34vh; border-right: 0; border-bottom: 1px solid var(--border); }
+    .brand-text .tag { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">&lt;/&gt;</div>
+    <div class="brand-text">
+      <h1>JS SANDBOX <b>BYPASS</b></h1>
+      <span class="tag">13 ejercicios de escape de sandbox en Node.js</span>
+    </div>
+  </div>
+  <div class="status-chip" id="statusChip">
+    <span class="dot"></span>
+    <span id="statusText">sondeando…</span>
+  </div>
+</header>
+
+<main class="layout">
+  <nav class="levels" id="levels">
+    <div class="section-label">// niveles</div>
+  </nav>
+
+  <section class="stage">
+    <div class="stage-head">
+      <div>
+        <div class="title-row">
+          <span class="lvl-num" id="stageNum">--</span>
+          <h2 id="stageTitle">Selecciona un nivel</h2>
+        </div>
+        <p id="stageDesc">Elige un ejercicio de la lista para abrirlo aquí mismo.</p>
+      </div>
+      <a class="open-tab" id="stageLink" target="_blank" rel="noopener" hidden>abrir en pestaña ↗</a>
+    </div>
+    <div class="frame-wrap">
+      <div class="empty" id="empty">
+        <div class="prompt">&gt;_</div>
+        <p>De prototype chain a vm hardening — en orden creciente de dificultad</p>
+        <div class="hint">selecciona un nivel en la barra lateral</div>
+      </div>
+      <iframe id="frame" title="Ejercicio" hidden></iframe>
+    </div>
+  </section>
+</main>
+
+<script>
+  const frame = document.getElementById('frame');
+  const empty = document.getElementById('empty');
+  const levelsEl = document.getElementById('levels');
+  const stageNum = document.getElementById('stageNum');
+  const stageTitle = document.getElementById('stageTitle');
+  const stageDesc = document.getElementById('stageDesc');
+  const stageLink = document.getElementById('stageLink');
+  const statusChip = document.getElementById('statusChip');
+  const statusText = document.getElementById('statusText');
+
+  let levels = [];
+  let active = null;
+
+  function exerciseUrl(n) {
+    return location.origin + '/level/' + n + '/';
+  }
+
+  function renderLevels() {
+    levelsEl.querySelectorAll('.level').forEach(function (el) { el.remove(); });
+    levels.forEach(function (lv) {
+      const btn = document.createElement('button');
+      btn.className = 'level' + (active === lv.n ? ' active' : '');
+      btn.dataset.n = lv.n;
+      btn.innerHTML =
+        '<span class="num">' + String(lv.n).padStart(2, '0') + '</span>' +
+        '<span class="meta">' +
+          '<span class="name">' + lv.title + '</span>' +
+          '<span class="sub">' +
+            '<span>' + lv.desc + '</span>' +
+          '</span>' +
+        '</span>' +
+        (lv.hard ? '<span class="hard-tag">HARD</span>' : '') +
+        '<span class="state ' + (lv.up ? 'up' : 'down') + '"></span>';
+      btn.addEventListener('click', function () { select(lv.n); });
+      levelsEl.appendChild(btn);
+    });
+  }
+
+  function select(n) {
+    const lv = levels.find(function (l) { return l.n === n; });
+    if (!lv) return;
+    active = n;
+    stageNum.textContent = String(lv.n).padStart(2, '0');
+    stageTitle.textContent = lv.title;
+    stageDesc.textContent = lv.desc;
+    stageLink.href = exerciseUrl(lv.n);
+    stageLink.hidden = false;
+    empty.style.display = 'none';
+    frame.hidden = false;
+    frame.src = exerciseUrl(lv.n);
+    renderLevels();
+  }
+
+  async function poll() {
+    try {
+      const res = await fetch('/api/status');
+      const data = await res.json();
+      const prevActive = active;
+      levels = data.levels;
+      renderLevels();
+      const up = levels.filter(function (l) { return l.up; }).length;
+      statusText.textContent = up + '/' + levels.length + ' en línea';
+      statusChip.className = 'status-chip ' + (up === levels.length ? 'all-up' : 'partial');
+      if (prevActive !== null) {
+        const lv = levels.find(function (l) { return l.n === prevActive; });
+        stageDesc.textContent = lv.desc;
+      }
+    } catch (e) {
+      statusText.textContent = 'sin conexión';
+      statusChip.className = 'status-chip';
+    }
+  }
+
+  poll();
+  setInterval(poll, 6000);
+</script>
+
+</body>
+</html>

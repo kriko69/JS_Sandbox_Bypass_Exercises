@@ -1,0 +1,10 @@
+{
+  "name": "ejercicio_prototype1",
+  "version": "1.0.0",
+  "description": "Réplica del ejercicio PentesterLab: Prototype Chain Navigation — evaluar expressions hasta llegar al constructor Function",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {}
+}

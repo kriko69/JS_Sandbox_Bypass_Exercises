@@ -1,0 +1,10 @@
+{
+  "name": "ejercicio_keyword_blocklist",
+  "version": "1.0.0",
+  "description": "Réplica del ejercicio PentesterLab: blocklist de keywords case-sensitive en un evaluador de expresiones — bypass por unicode/concatenación",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {}
+}

@@ -1,0 +1,13 @@
+{
+  "name": "ejercicio_cve_2017_16226",
+  "version": "1.0.0",
+  "description": "Réplica del ejercicio PentesterLab CVE-2017-16226: sandbox bypass en static-eval 0.2.4 (acceso a propiedades sin restricciones)",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "esprima": "^4.0.1",
+    "static-eval": "0.2.4"
+  }
+}

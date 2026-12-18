@@ -1,0 +1,13 @@
+{
+  "name": "ejercicio_ast_filtering",
+  "version": "1.0.0",
+  "description": "Réplica del ejercicio PentesterLab Lab 6: sandbox AST con acorn/acorn-walk — bypass por computed property access",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "acorn": "^8.0.0",
+    "acorn-walk": "^8.0.0"
+  }
+}
